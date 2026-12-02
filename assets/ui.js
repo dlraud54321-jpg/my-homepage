@@ -135,6 +135,13 @@ window.SETSIGN_CARDS = [
     installBtn.addEventListener('click', function(){ if (!deferred) return; deferred.prompt(); deferred.userChoice.then(function(){ deferred = null; installBtn.hidden = true; }); });
     addEventListener('appinstalled', function(){ installBtn.hidden = true; hint.textContent = '설치됐어요. 홈 화면에서 SETSIGN을 열어 보세요.'; });
   }
+  // 미니게임 창: 오른쪽 아래에 떠 있어요. 닫으면 이번 방문 동안은 다시 안 떠요
+  var gp = document.getElementById('game-pop');
+  if (gp) {
+    var off = false; try { off = sessionStorage.getItem('ss-game-pop') === 'off'; } catch (e) {}
+    if (!off) setTimeout(function(){ gp.hidden = false; }, 1200);
+    gp.querySelector('.gp-x').addEventListener('click', function(){ gp.hidden = true; try { sessionStorage.setItem('ss-game-pop', 'off'); } catch (e) {} });
+  }
   // 영상: 하나를 재생하면 다른 영상은 멈춰요
   [].forEach.call(document.querySelectorAll('video'), function(v){ v.addEventListener('play', function(){ [].forEach.call(document.querySelectorAll('video'), function(o){ if (o !== v) o.pause(); }); }); });
 })();

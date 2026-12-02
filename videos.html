@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=1624fea3">
+<link rel="stylesheet" href="assets/site.css?v=6390cdc6">
 </head>
 <body data-root="" data-page="videos" class="">
 <a class="skip" href="#main">본문 바로가기</a>
@@ -52,7 +52,7 @@
   <video controls playsinline preload="metadata" poster="videos/setsign-short-3-size.jpg?v=31d06315"><source src="videos/setsign-short-3-size.mp4?v=93382e6e" type="video/mp4">브라우저가 영상을 재생하지 못해요. <a href="videos/setsign-short-3-size.mp4?v=93382e6e">영상 파일 받기</a></video>
   <figcaption><b>카드 달면 쉐이커 넘어지지 않아요?</b><span>댓글 질문에 실험으로 답했어요. 물을 다 빼고 툭 밀어 보고, 사이즈 고르는 법과 생수병 주의까지 28초.</span><a href="videos/setsign-short-3-size.mp4?v=93382e6e" download>영상 파일 받기 (MP4)</a><span class="ai-tag">AI 생성 영상</span></figcaption>
 </figure><a class="more" href="size.html">관련 페이지 보기 →</a></li></ul></section>
-<section class="sec white qr-sec">
+<section class="sec white qr-sec game-sec" id="game">
   <div class="qr-box"><img src="assets/qr-game.svg?v=e906a259" width="320" height="320" alt="세트사인 잡기 게임으로 이동하는 QR코드 (https://dlraud54321-jpg.github.io/setsign-game/)"></div>
   <div>
     <p class="eyebrow">미니게임</p>
@@ -93,6 +93,14 @@
   <p>© <span id="yr">2026</span> SETSIGN. 결제: 계좌이체</p>
   <div class="ft-giant" aria-hidden="true">SETSIGN</div>
 </footer>
+
+<aside class="game-pop" id="game-pop" hidden aria-label="미니게임 안내">
+  <a class="gp-link" href="https://dlraud54321-jpg.github.io/setsign-game/" target="_blank" rel="noopener">
+    <span class="gp-ic" aria-hidden="true"><svg viewBox="0 0 40 48"><rect x="13" y="1" width="14" height="5" fill="#0E1240" stroke="#F5F5F0" stroke-width="1.5"/><rect x="8" y="5" width="24" height="7" fill="#FF5A1F" stroke="#0E1240" stroke-width="1.5"/><path d="M10 12h20l-2 34H12z" fill="#F5F5F0" stroke="#0E1240" stroke-width="1.5"/><rect x="4" y="22" width="32" height="15" fill="#FF5A1F" stroke="#F5F5F0" stroke-width="1.5"/></svg></span>
+    <span class="gp-t"><span class="gp-k">미니게임 · 30초</span><b>세트사인 잡기</b><span class="gp-s">20점부터 가상 쿠폰 →</span></span>
+  </a>
+  <button class="gp-x" type="button" aria-label="미니게임 안내 닫기">✕</button>
+</aside>
 
 <dialog class="dlg" id="shop" aria-labelledby="shop-title">
   <div class="dlg-in">
@@ -245,7 +253,7 @@
 
 <!-- 공용 데이터 + 스크롤 단계 표시 (3D와 무관하게 동작) -->
 
-<script src="assets/ui.js?v=d8b04638"></script>
+<script src="assets/ui.js?v=379a20eb"></script>
 
 
 <script type="module" src="assets/shop.js?v=dafd45eb"></script>

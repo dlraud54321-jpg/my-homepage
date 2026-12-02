@@ -180,6 +180,14 @@ def page(path, cur, title, desc, body, parent=None, three=False, quiz=False, cls
 
 {footer(R)}
 
+<aside class="game-pop" id="game-pop" hidden aria-label="미니게임 안내">
+  <a class="gp-link" href="{GAME_URL}" target="_blank" rel="noopener">
+    <span class="gp-ic" aria-hidden="true"><svg viewBox="0 0 40 48"><rect x="13" y="1" width="14" height="5" fill="#0E1240" stroke="#F5F5F0" stroke-width="1.5"/><rect x="8" y="5" width="24" height="7" fill="#FF5A1F" stroke="#0E1240" stroke-width="1.5"/><path d="M10 12h20l-2 34H12z" fill="#F5F5F0" stroke="#0E1240" stroke-width="1.5"/><rect x="4" y="22" width="32" height="15" fill="#FF5A1F" stroke="#F5F5F0" stroke-width="1.5"/></svg></span>
+    <span class="gp-t"><span class="gp-k">미니게임 · 30초</span><b>세트사인 잡기</b><span class="gp-s">20점부터 가상 쿠폰 →</span></span>
+  </a>
+  <button class="gp-x" type="button" aria-label="미니게임 안내 닫기">✕</button>
+</aside>
+
 {part('dlg-shop.html')}
 
 {part('dlg-doc.html')}
@@ -234,6 +242,18 @@ def video_html(v, R, cls=''):
   <video controls playsinline preload="metadata" poster="{R}{v['poster']}"><source src="{R}{v['file']}" type="video/mp4">브라우저가 영상을 재생하지 못해요. <a href="{R}{v['file']}">영상 파일 받기</a></video>
   <figcaption><b>{v['t']}</b><span>{v['d']}</span><a href="{R}{v['file']}" download>영상 파일 받기 (MP4)</a><span class="ai-tag">AI 생성 영상</span></figcaption>
 </figure>'''
+
+def game_sec(R='', theme='white'):
+    return f'''<section class="sec {theme} qr-sec game-sec" id="game">
+  <div class="qr-box"><img src="{R}assets/qr-game.svg" width="320" height="320" alt="세트사인 잡기 게임으로 이동하는 QR코드 ({GAME_URL})"></div>
+  <div>
+    <p class="eyebrow">미니게임</p>
+    <h2 class="big">30초 동안<br>세트사인 잡기.</h2>
+    <p class="lede">헬스장 기구 9대에서 튀어나오는 ‘같이 써요’ 쉐이커를 터치하는 두더지 게임이에요. ‘세트 중’ 카드는 건드리면 3점이 깎여요. 20점부터 수업용 가상 쿠폰이 나와요.</p>
+    <div class="cta"><a class="btn btn-o" href="{GAME_URL}" target="_blank" rel="noopener">게임하러 가기</a><a class="btn btn-ghost" href="{R}assets/qr-game.png" download>게임 QR 받기 (PNG)</a></div>
+    <p class="fine">GitHub Pages에 올린 게임이에요. 쿠폰은 실제로 쓸 수 없고, 순위표에는 별명만 올라가요.</p>
+  </div>
+</section>'''
 
 def cta_band(R, text='9,900원 · 밴드 + 2겹 포켓 + 카드 6장'):
     return f'''<section class="cta-band orange">
@@ -302,7 +322,7 @@ def build():
     tiles_html += '<p class="jump-more"><b>바로 보기</b> ' + ' · '.join(f'<a href="cards/{c["key"]}.html">{c["t"]}</a>' for c in CARDS) + ' · <a href="size/s.html">S 사이즈</a> · <a href="size/l.html">L 사이즈</a></p></section>'
     page('index.html', 'index', 'SETSIGN 세트사인 — 말 대신, 꽂아.',
          "물병에 끼우고, 카드만 바꿔 꽂으면 끝. 헬스장에서 '같이 쓰실래요?' 대신 카드로 말하는 물병 카드 밴드, SETSIGN.",
-         '\n'.join([hero, notice, how, trys, tiles_html, cta_band('')]), three=True, cls='home')
+         '\n'.join([hero, notice, how, trys, tiles_html, game_sec('', 'navy'), cta_band('')]), three=True, cls='home')
 
     # 제품 -----------------------------------------------------------
     R = ''
@@ -477,21 +497,11 @@ def build():
 
     # 영상 -----------------------------------------------------------
     R = ''
-    game = f'''<section class="sec white qr-sec">
-  <div class="qr-box"><img src="assets/qr-game.svg" width="320" height="320" alt="세트사인 잡기 게임으로 이동하는 QR코드 ({GAME_URL})"></div>
-  <div>
-    <p class="eyebrow">미니게임</p>
-    <h2 class="big">30초 동안<br>세트사인 잡기.</h2>
-    <p class="lede">헬스장 기구 9대에서 튀어나오는 ‘같이 써요’ 쉐이커를 터치하는 두더지 게임이에요. ‘세트 중’ 카드는 건드리면 3점이 깎여요. 20점부터 수업용 가상 쿠폰이 나와요.</p>
-    <div class="cta"><a class="btn btn-o" href="{GAME_URL}" target="_blank" rel="noopener">게임하러 가기</a><a class="btn btn-ghost" href="assets/qr-game.png" download>게임 QR 받기 (PNG)</a></div>
-    <p class="fine">GitHub Pages에 올린 게임이에요. 쿠폰은 실제로 쓸 수 없고, 순위표에는 별명만 올라가요.</p>
-  </div>
-</section>'''
     vids = ''.join(f'<li>{video_html(v, "")}<a class="more" href="{v["page"]}.html">관련 페이지 보기 →</a></li>' for v in VIDEOS)
     body = '\n'.join([
         page_head('영상', '30초 영상으로<br><span>먼저 보기.</span>', '인스타그램 릴스와 유튜브 쇼츠에 올리는 세로 영상이에요. 어느 하나만 봐도 SETSIGN이 뭔지 알 수 있게 만들었어요.'),
         f'<section class="sec white"><ul class="vid-grid">{vids}</ul></section>',
-        game,
+        game_sec(''),
         f'<section class="sec navy vid-sec"><div><p class="eyebrow">브랜드 영상</p><h2 class="big">60초<br>소개 영상.</h2><p class="lede">{MAIN_VIDEO["d"]}</p></div>{video_html(MAIN_VIDEO, "")}</section>',
         cta_band(''),
     ])
