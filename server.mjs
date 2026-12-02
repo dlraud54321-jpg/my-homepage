@@ -347,7 +347,7 @@ const routes = {
   },
 };
 const gameTokens = new Map();                                               // 표 → 받은 시각 (메모리)
-const GAME_MAX_SCORE = 150;                                                 // 30초 동안 낼 수 있는 점수보다 넉넉하게
+const GAME_MAX_SCORE = 250;                                                 // 30초 동안 낼 수 있는 점수보다 넉넉하게
 const topScores = () => (db.scores || []).slice(0, 10).map(({ id, nick, score }) => ({ id, nick, score }));
 // 게임은 다른 주소(GitHub Pages)에 있어서, 허락한 주소에서만 순위표 API를 부를 수 있게 해요 (CORS)
 const GAME_ORIGINS = new Set((env.GAME_ORIGINS || 'https://dlraud54321-jpg.github.io').split(',').map(s => s.trim()).filter(Boolean));
