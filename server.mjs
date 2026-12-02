@@ -310,7 +310,48 @@ const routes = {
     db.fit[key] = { at: Date.now(), result }; await save();
     return result;
   },
+
+  // ── 두더지 게임(세트사인 잡기) 순위표: GitHub Pages의 게임에서 불러요. 별명과 점수만 저장해요 ──
+  // 게임을 시작할 때 받은 표를 30초 게임이 끝난 뒤에만 쓸 수 있어서, 주소만 알고 점수를 바로 올리는 걸 막아요
+  'POST /api/game/start': async req => {
+    limit(`game:s:${req.socket.remoteAddress || 'unknown'}`, 30, 60e3);
+    const now = Date.now();
+    for (const [k, v] of gameTokens) if (now - v > 15 * 60e3) gameTokens.delete(k);
+    if (gameTokens.size > 5000) throw new HttpError(429, '지금은 사람이 많아요. 잠시 뒤에 다시 해 주세요.');
+    const token = randomBytes(16).toString('hex');
+    gameTokens.set(token, now);
+    return { token };
+  },
+  'GET /api/game/scores': async () => ({ top: topScores() }),
+  'POST /api/game/scores': async req => {
+    limit(`game:p:${req.socket.remoteAddress || 'unknown'}`, 10, 60e3);
+    const b = await readJson(req);
+    const issued = gameTokens.get(String(b.token || ''));
+    if (!issued) throw new HttpError(400, '게임을 다시 한 판 하고 등록해 주세요.');
+    const age = Date.now() - issued;
+    if (age < 25e3) throw new HttpError(400, '게임이 끝난 뒤에 등록할 수 있어요.');
+    if (age > 15 * 60e3) { gameTokens.delete(b.token); throw new HttpError(400, '시간이 지났어요. 한 판 더 하고 등록해 주세요.'); }
+    const score = Number(b.score);
+    if (!Number.isInteger(score) || score < 0 || score > GAME_MAX_SCORE) throw new HttpError(400, '점수를 확인할 수 없어요.');
+    const nick = clip(b.nick, 10).replace(/\s+/g, ' ');
+    if (!nick) throw new HttpError(400, '별명을 적어 주세요.');
+    if (/[<>]|https?:|www\./i.test(nick)) throw new HttpError(400, '별명에 쓸 수 없는 글자가 있어요.');
+    if (/\d{6,}/.test(nick.replace(/[\s-]/g, ''))) throw new HttpError(400, '학번·전화번호처럼 보여요. 별명만 적어 주세요.');
+    gameTokens.delete(b.token);                                             // 표는 한 번만 써요
+    const id = randomBytes(6).toString('hex');
+    db.scores = [...(db.scores || []), { id, nick, score, at: new Date().toISOString() }]
+      .sort((a, z) => z.score - a.score || a.at.localeCompare(z.at)).slice(0, 200);
+    await save();
+    const pos = db.scores.findIndex(s => s.id === id);
+    return { id, rank: pos >= 0 ? pos + 1 : null, top: topScores() };
+  },
 };
+const gameTokens = new Map();                                               // 표 → 받은 시각 (메모리)
+const GAME_MAX_SCORE = 150;                                                 // 30초 동안 낼 수 있는 점수보다 넉넉하게
+const topScores = () => (db.scores || []).slice(0, 10).map(({ id, nick, score }) => ({ id, nick, score }));
+// 게임은 다른 주소(GitHub Pages)에 있어서, 허락한 주소에서만 순위표 API를 부를 수 있게 해요 (CORS)
+const GAME_ORIGINS = new Set((env.GAME_ORIGINS || 'https://dlraud54321-jpg.github.io').split(',').map(s => s.trim()).filter(Boolean));
+const isGameApi = p => p.startsWith('/api/game/') || p === '/api/health';
 
 /* ---------- 서버 ---------- */
 const here = name => new URL('./' + name, import.meta.url);
@@ -370,9 +411,16 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
     if (url.pathname.startsWith('/api/')) {
+      const origin = req.headers.origin;
+      const gameCors = isGameApi(url.pathname) && origin && GAME_ORIGINS.has(origin);
+      if (gameCors) { res.setHeader('Access-Control-Allow-Origin', origin); res.setHeader('Vary', 'Origin'); }
+      if (req.method === 'OPTIONS' && gameCors) {
+        res.writeHead(204, { 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' });
+        return res.end();
+      }
       const handler = routes[`${req.method} ${url.pathname}`];
       if (!handler) throw new HttpError(404, '찾을 수 없어요.');
-      if (req.method === 'POST' && req.headers.origin && new URL(req.headers.origin).host !== req.headers.host) throw new HttpError(403, '허용되지 않은 요청이에요.');
+      if (req.method === 'POST' && origin && !gameCors && new URL(origin).host !== req.headers.host) throw new HttpError(403, '허용되지 않은 요청이에요.');
       return send(res, 200, await handler(req, res));
     }
     if (req.method === 'GET' || req.method === 'HEAD') {          // 페이지·이미지·영상. 없는 주소는 404 페이지
