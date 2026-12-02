@@ -96,6 +96,7 @@ VIDEOS = [
 MAIN_VIDEO = dict(t='브랜드 영상 · 60초', d='SETSIGN을 처음 보는 사람을 위한 60초 소개 영상이에요.', file='videos/setsign-intro-60s.mp4', poster='videos/setsign-intro-60s.jpg')
 
 # ---------------------------------------------------------------- 공통 조각
+GAME_URL = 'https://dlraud54321-jpg.github.io/setsign-game/'
 def esc(s): return html.escape(s, quote=True)
 
 def header(cur, R, parent=None):
@@ -128,6 +129,7 @@ def footer(R):
     <li><a href="{R}terms.html">이용약관</a></li>
     <li><a href="{R}privacy.html"><b>개인정보처리방침</b></a></li>
     <li><a href="{R}refund.html">교환·환불 정책</a></li>
+    <li><a href="{GAME_URL}" target="_blank" rel="noopener">미니게임: 세트사인 잡기</a></li>
   </ul>
   <p><b>AI 활용 표기</b> · 이 사이트의 3D 물병, 카드 디자인, 일러스트, 소개 영상은 AI로 만든 그래픽이에요(AI 생성). 실제 제품과 다를 수 있어요.</p>
   <p><b>출처</b> · 글꼴 Black Han Sans·Anton·Noto Sans KR (SIL Open Font License) · 3D three.js (MIT License) · 영상 배경음은 코드로 직접 합성해 저작권 음원을 쓰지 않았어요.</p>
@@ -191,7 +193,7 @@ def page(path, cur, title, desc, body, parent=None, three=False, quiz=False, cls
 </html>
 '''
     doc = doc.replace('{R}', R)
-    for rel in ['assets/site.css', 'assets/ui.js', 'assets/quiz.js', 'assets/bottle3d.js', 'assets/shop.js', 'assets/qr-setsign.svg', 'assets/qr-setsign.png'] + [v['file'] for v in VIDEOS + [MAIN_VIDEO]] + [v['poster'] for v in VIDEOS + [MAIN_VIDEO]]:
+    for rel in ['assets/site.css', 'assets/ui.js', 'assets/quiz.js', 'assets/bottle3d.js', 'assets/shop.js', 'assets/qr-setsign.svg', 'assets/qr-setsign.png', 'assets/qr-game.svg', 'assets/qr-game.png'] + [v['file'] for v in VIDEOS + [MAIN_VIDEO]] + [v['poster'] for v in VIDEOS + [MAIN_VIDEO]]:
         doc = doc.replace(f'"{R}{rel}"', f'"{R}{ver(rel)}"')
     out = ROOT / path
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -475,10 +477,21 @@ def build():
 
     # 영상 -----------------------------------------------------------
     R = ''
+    game = f'''<section class="sec white qr-sec">
+  <div class="qr-box"><img src="assets/qr-game.svg" width="320" height="320" alt="세트사인 잡기 게임으로 이동하는 QR코드 ({GAME_URL})"></div>
+  <div>
+    <p class="eyebrow">미니게임</p>
+    <h2 class="big">30초 동안<br>세트사인 잡기.</h2>
+    <p class="lede">헬스장 기구 9대에서 튀어나오는 ‘같이 써요’ 쉐이커를 터치하는 두더지 게임이에요. ‘세트 중’ 카드는 건드리면 3점이 깎여요. 20점부터 수업용 가상 쿠폰이 나와요.</p>
+    <div class="cta"><a class="btn btn-o" href="{GAME_URL}" target="_blank" rel="noopener">게임하러 가기</a><a class="btn btn-ghost" href="assets/qr-game.png" download>게임 QR 받기 (PNG)</a></div>
+    <p class="fine">GitHub Pages에 올린 게임이에요. 쿠폰은 실제로 쓸 수 없고, 순위표에는 별명만 올라가요.</p>
+  </div>
+</section>'''
     vids = ''.join(f'<li>{video_html(v, "")}<a class="more" href="{v["page"]}.html">관련 페이지 보기 →</a></li>' for v in VIDEOS)
     body = '\n'.join([
         page_head('영상', '30초 영상으로<br><span>먼저 보기.</span>', '인스타그램 릴스와 유튜브 쇼츠에 올리는 세로 영상이에요. 어느 하나만 봐도 SETSIGN이 뭔지 알 수 있게 만들었어요.'),
         f'<section class="sec white"><ul class="vid-grid">{vids}</ul></section>',
+        game,
         f'<section class="sec navy vid-sec"><div><p class="eyebrow">브랜드 영상</p><h2 class="big">60초<br>소개 영상.</h2><p class="lede">{MAIN_VIDEO["d"]}</p></div>{video_html(MAIN_VIDEO, "")}</section>',
         cta_band(''),
     ])
